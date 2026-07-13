@@ -1,0 +1,266 @@
+### 1. GET all car models (valid, paginated)
+GET http://localhost:8080/api/v1/models/?limit=10
+Accept: application/json
+
+###
+
+### 2. GET car model by ID (valid)
+GET http://localhost:8080/api/v1/models/1
+Accept: application/json
+
+###
+
+### 3. GET car model by ID (invalid - not found)
+GET http://localhost:8080/api/v1/models/9999
+Accept: application/json
+
+###
+
+### 4. POST create a new car model (valid)
+POST http://localhost:8080/api/v1/models/
+Content-Type: application/json
+
+{
+  "brand": "string",
+  "model": "string",
+  "modelYear": 1886,
+  "segment": "string",
+  "doorNumber": 5,
+  "seatingCapacity": 8,
+  "luggageCapacity": 0,
+  "category": "string",
+  "engineType": "Petrol",
+  "transmissionType": "Manual",
+  "drivetrain": "FWD",
+  "motorDisplacement": 0,
+  "airConditioning": true,
+  "infotainmentOptions": "string",
+  "safetyFeatures": "string",
+  "dailyPrice": 0
+}
+
+###
+
+### 5. POST create a duplicate car model (invalid)
+POST http://localhost:8080/api/v1/models/
+Content-Type: application/json
+
+{
+  "brand": "string",
+  "model": "string",
+  "modelYear": 1886,
+  "segment": "string",
+  "doorNumber": 5,
+  "seatingCapacity": 8,
+  "luggageCapacity": 0,
+  "category": "string",
+  "engineType": "Petrol",
+  "transmissionType": "Manual",
+  "drivetrain": "FWD",
+  "motorDisplacement": 0,
+  "airConditioning": true,
+  "infotainmentOptions": "string",
+  "safetyFeatures": "string",
+  "dailyPrice": 0
+}
+
+###
+
+### 6. PUT update car model (valid)
+PUT http://localhost:8080/api/v1/models/1
+Content-Type: application/json
+
+{
+  "brand": "FIAT",
+  "model": "Punto",
+  "modelYear": 2010,
+  "segment": "compact",
+  "doorNumber": 4,
+  "seatingCapacity": 5,
+  "luggageCapacity": 3,
+  "category": "economic",
+  "engineType": "Petrol",
+  "transmissionType": "Manual",
+  "drivetrain": "FWD",
+  "motorDisplacement": 1600,
+  "airConditioning": false,
+  "infotainmentOptions": "Radio,USB",
+  "safetyFeatures": "airbag",
+  "dailyPrice": 23.0
+}
+
+###
+
+### 7. DELETE car model (valid)
+DELETE http://localhost:8080/api/v1/models/1
+
+###
+
+### 8. DELETE car model (invalid - already deleted)
+DELETE http://localhost:8080/api/v1/models/1
+
+###
+
+### 9. GET all vehicles (valid, paginated)
+GET http://localhost:8080/api/v1/vehicles/?limit=10
+Accept: application/json
+
+###
+
+### 10. POST add new vehicle (valid)
+POST http://localhost:8080/api/v1/vehicles/
+Content-Type: application/json
+
+{
+  "licensePlate": "AB123LD",
+  "vin": "stringstringstri1",
+  "availability": "AVAILABLE",
+  "kilometersTravelled": 0,
+  "remainingFuel": 0,
+  "totalFuel": 0,
+  "userFeedback": "string",
+  "modelId": 6
+}
+
+###
+
+### 11. POST add duplicate vehicle (invalid - same plate)
+POST http://localhost:8080/api/v1/vehicles/
+Content-Type: application/json
+
+{
+  "licensePlate": "AB123CD",
+  "vin": "stringstringstrin",
+  "availability": "AVAILABLE",
+  "kilometersTravelled": 0,
+  "remainingFuel": 0,
+  "totalFuel": 0,
+  "userFeedback": "string",
+  "modelId": 6
+}
+
+###
+
+### 12. POST add duplicate vehicle (invalid - same vin)
+POST http://localhost:8080/api/v1/vehicles/
+Content-Type: application/json
+
+{
+  "licensePlate": "AB123DD",
+  "vin": "stringstringstrin",
+  "availability": "AVAILABLE",
+  "kilometersTravelled": 0,
+  "remainingFuel": 0,
+  "totalFuel": 0,
+  "userFeedback": "string",
+  "modelId": 6
+}
+
+###
+
+### 13. GET vehicle by ID (valid)
+GET http://localhost:8080/api/v1/vehicles/2
+Accept: application/json
+
+###
+
+### 14. PUT update vehicle info (valid)
+PUT http://localhost:8080/api/v1/vehicles/2
+Content-Type: application/json
+
+{
+  "licensePlate": "AB003LD",
+  "vin": "stringstringstria",
+  "availability": "AVAILABLE",
+  "kilometersTravelled": 1000,
+  "remainingFuel": 0.0,
+  "totalFuel": 0.0,
+  "userFeedback": "good",
+  "modelId": 6
+}
+
+###
+
+### 15. DELETE vehicle (valid)
+DELETE http://localhost:8080/api/v1/vehicles/1
+
+###
+
+### 16. DELETE vehicle (invalid - already deleted)
+DELETE http://localhost:8080/api/v1/vehicles/1
+
+###
+
+### 17. GET maintenances for vehicle (valid)
+GET http://localhost:8080/api/v1/vehicles/3/maintenances/?limit=5
+Accept: application/json
+
+###
+
+### 18. POST create maintenance record (valid)
+POST http://localhost:8080/api/v1/vehicles/3/maintenances/
+Content-Type: application/json
+
+{
+  "status": "SCHEDULED",
+  "startDate": "2025-04-07",
+  "endDate": "2025-04-08",
+  "description": "Changed oil and filter"
+}
+
+###
+
+### 19. GET specific maintenance (valid)
+GET http://localhost:8080/api/v1/vehicles/3/maintenances/3
+Accept: application/json
+
+###
+
+### 20. PUT update maintenance record (valid)
+PUT http://localhost:8080/api/v1/vehicles/3/maintenances/3
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS",
+  "startDate": "2025-04-07",
+  "endDate": "2025-04-08",
+  "description": "Changed oil and filter"
+}
+
+###
+
+### 21. PUT update maintenance record (invalid data range)
+PUT http://localhost:8080/api/v1/vehicles/3/maintenances/3
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS",
+  "startDate": "2025-04-09",
+  "endDate": "2025-04-08",
+  "description": "Changed oil and filter"
+}
+
+###
+
+### 22. GET notes for vehicle (valid)
+GET http://localhost:8080/api/v1/vehicles/3/notes/?limit=5
+Accept: application/json
+
+###
+
+### 23. GET notes for vehicle (invalid)
+GET http://localhost:8080/api/v1/vehicles/10/notes/?limit=5
+Accept: application/json
+
+###
+
+### 24. POST create note for vehicle (valid)
+POST http://localhost:8080/api/v1/vehicles/3/notes/
+Content-Type: application/json
+
+{
+  "author": "Technician A",
+  "content": "Vehicle inspection passed",
+  "date": "2025-04-05T12:11:19.955Z",
+  "id": 0
+}

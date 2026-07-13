@@ -1,0 +1,72 @@
+spring:
+  application:
+    name: analytics-service
+
+  datasource:
+    url: jdbc:postgresql://postgres:5432/analyticsdb
+    username: myuser5
+    password: secret5
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+
+  flyway:
+    locations: classpath:db/migration
+
+  sql:
+    init:
+      mode: never
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://keycloak:8080/realms/car-rental-system
+
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: analytics-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    root: INFO
+    it.polito.wa2.g01: INFO
+
+springdoc:
+  api-docs:
+    path: /api-g01-docs
+  swagger-ui:
+    path: /swagger-ui/index.html
+
+keycloak:
+  client-id: analytics-service
+  client-secret: S1FO1eJ6WFpxxwdJbttZRVgo1ggtffUG
+  token-uri: http://keycloak:8080/realms/car-rental-system/protocol/openid-connect/token
+
+
+
+
+
+
+
+
+
+
+

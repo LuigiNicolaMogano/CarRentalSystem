@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: PaymentService
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/paymentdb
+    username: myuser3
+    password: secret3
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+  flyway:
+    locations: classpath:db/migration
+
+  sql:
+    init:
+      mode: always
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: paypal-kafka
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    listener:
+      ack-mode: manual_immediate
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://keycloak:8080/realms/car-rental-system
+
+
+server:
+  error:
+    include-message: always
+    include-binding-errors: always
+
+logging:
+  level:
+    root: INFO
+    it.polito.wa2.g01: INFO
+
+app:
+  frontend:
+    base-url: http://localhost:8085/ui
+
+paypal:
+  client:
+    id: AV9iuZEqqazI1gAU8FtTaU0MqbBmqjrNeX35gJdawyJJwgEBmbfDNKXyFGQRx_IAlHRAePW6SQsPikSp
+    secret: EIQ-SadwdKsYgmAP1ZBqmoeqIsFifq1K6XJYUYIuo1IByBJUGJOmAXkjB4MvzyFL5-NEQTS5oFMKJfa1
+  environment: sandbox
+  currency: EUR
+  return-url: http://localhost:8085/api/payment-service/api/v1/orders/paypal/return
+  cancel-url: http://localhost:8085/api/payment-service/api/v1/orders/paypal/cancel
+
+springdoc:
+  api-docs:
+    path: /api-g01-docs
+  swagger-ui:
+    path: /swagger-ui/index.html
+

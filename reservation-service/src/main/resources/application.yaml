@@ -1,0 +1,79 @@
+spring:
+  application:
+    name: ReservationService
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/reservationdb
+    username: myuser
+    password: secret
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+  flyway:
+    locations: classpath:db/migration
+
+  sql:
+    init:
+      mode: always
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: reservation-kafka
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+#      notification:
+#        group-id: notification-service
+#        auto-offset-reset: earliest
+#        enable-auto-commit: false
+#        key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+#        value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    listener:
+      ack-mode: manual_immediate
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://keycloak:8080/realms/car-rental-system #http://localhost:9090/realms/car-rental-system
+
+server:
+  error:
+    include-message: always
+    include-binding-errors: always
+
+logging:
+  level:
+    root: INFO
+    it.polito.wa2.g01: INFO
+
+springdoc:
+  api-docs:
+    path: /api-g01-docs
+  swagger-ui:
+    path: /swagger-ui/index.html
+
+
+keycloak:
+  reservation:
+    client-id: reservation-service
+    client-secret: fUSqVzeXXovFe2gkuBy2g9BNkhqJEPZe
+    token-uri: http://keycloak:8080/realms/car-rental-system/protocol/openid-connect/token
+
+  logging:
+    client-id: logging-client
+    client-secret: pG5S254DzpfAuldgMcUzk1cEcsCEwsHv
+    token-uri: http://keycloak:8080/realms/car-rental-system/protocol/openid-connect/token

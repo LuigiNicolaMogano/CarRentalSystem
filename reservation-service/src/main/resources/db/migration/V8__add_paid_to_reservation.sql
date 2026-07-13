@@ -1,0 +1,2 @@
+ALTER TABLE reservation
+    ADD COLUMN paid BOOLEAN NOT NULL DEFAULT 'false';

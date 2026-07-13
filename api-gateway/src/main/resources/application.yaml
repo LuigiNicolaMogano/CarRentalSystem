@@ -1,0 +1,106 @@
+spring:
+  application:
+    name: APIGateway
+
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            provider: keycloak
+            client-id: gateway-client
+            client-secret: zxCwkyKImQiZPBOCL5KeKLlWIOfRXYGi
+            scope:
+              - openid
+              - profile
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+              authorization-uri: ${IAM_URL}/protocol/openid-connect/auth
+              token-uri: ${IAM_URL}/protocol/openid-connect/token
+              jwk-set-uri: ${IAM_URL}/protocol/openid-connect/certs
+              user-info-uri: ${IAM_URL}/protocol/openid-connect/userinfo
+              issuer-uri: ${IAM_URL}
+              user-name-attribute: preferred_username
+
+
+
+  cloud:
+    gateway:
+      mvc:
+        routes:
+          - id: user-management-swagger
+            uri: ${USER_SERVICE_URL}
+            predicates:
+              - Path=/swagger-ui/**, /v3/api-docs/**, /webjars/**, /swagger-ui.html
+            filters:
+                - SetResponseHeader=Route-Matched, swagger-user-management
+          - id: public-user-registration
+            uri: ${USER_SERVICE_URL}
+            predicates:
+              - Path=/api/user-management-service/api/v1/profile/register
+            filters:
+              - RewritePath=/api/user-management-service/(?<segment>.*), /${segment}
+              - SetResponseHeader=Route-Matched, user-management-service
+          - id: user-management-service
+            uri: ${USER_SERVICE_URL}
+            predicates:
+              - Path=/api/user-management-service/**
+            filters:
+              - RewritePath=/api/user-management-service/(?<segment>.*), /${segment}
+              - TokenRelay=
+              - SetResponseHeader=Route-Matched, user-management-service
+          - id: reservation-service
+            uri: ${RESERVATION_SERVICE_URL}
+            predicates:
+              - Path=/api/reservation-service/**
+            filters:
+              - RewritePath=/api/reservation-service/(?<segment>.*), /${segment}
+              - TokenRelay=
+              - SetResponseHeader=Route-Matched, reservation-service
+          - id: payment-service
+            uri: ${PAYMENT_SERVICE_URL}
+            predicates:
+              - Path=/api/payment-service/**
+            filters:
+              - RewritePath=/api/payment-service/(?<segment>.*), /${segment}
+              - TokenRelay=
+              - SetResponseHeader=Route-Matched, payment-service
+          - id: ui
+            uri: ${UI_URL}
+            predicates:
+              - Path=/ui/**
+          - id: image-service
+            uri: ${RESERVATION_SERVICE_URL}
+            predicates:
+              - Path=/images/**
+            filters:
+              - TokenRelay=
+          - id: gps-tracking-service
+            uri: ${GPS_SERVICE_URL}
+            predicates:
+              - Path=/api/gps-tracking-service/**
+            filters:
+              - RewritePath=/api/gps-tracking-service/(?<segment>.*), /${segment}
+              - TokenRelay=
+              - SetResponseHeader=Route-Matched, gps-tracking-service
+          - id: analytics-service
+            uri: ${ANALYTICS_SERVICE_URL}
+            predicates:
+              - Path=/api/analytics-service/**
+            filters:
+              - RewritePath=/api/analytics-service/(?<segment>.*), /${segment}
+              - TokenRelay=
+              - SetResponseHeader=Route-Matched, analytics-service
+
+
+
+
+IAM_URL: "http://keycloak:8080/realms/car-rental-system"
+USER_SERVICE_URL: "http://user-management-service:8080"
+RESERVATION_SERVICE_URL: "http://reservation-service:8080"
+PAYMENT_SERVICE_URL: "http://payment-service:8080"
+GPS_SERVICE_URL: "http://gps-tracking-service:8080"
+ANALYTICS_SERVICE_URL: "http://analytics-service:8080"
+UI_URL: "http://frontend:80/"

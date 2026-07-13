@@ -1,0 +1,11 @@
+CREATE SEQUENCE IF NOT EXISTS access_logs_seq START WITH 1 INCREMENT BY 50;
+
+CREATE TABLE IF NOT EXISTS access_logs (
+    id BIGSERIAL PRIMARY KEY,
+    service_name VARCHAR(50) NOT NULL,
+    user_id VARCHAR(255),
+    action VARCHAR(255) NOT NULL,
+    status VARCHAR(50),
+    details TEXT,
+    timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );

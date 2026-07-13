@@ -1,0 +1,3 @@
+# Ignore Docker PostgreSQL data
+postgres_data/
+lab3-g01

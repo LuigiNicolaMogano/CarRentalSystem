@@ -1,0 +1,342 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: postgres_multi_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pass}
+      POSTGRES_MULTIPLE_DATABASES: reservationdb:myuser:secret,userdb:myuser2:secret2,paymentdb:myuser3:secret3,gpsdb:myuser4:secret4,analyticsdb:myuser5:secret5
+    volumes:
+      - ./init-multiple-databases.sh:/docker-entrypoint-initdb.d/init-multiple-databases.sh
+      - ./postgres_data:/var/lib/postgresql/data
+    command: ["postgres", "-c", "wal_level=logical"]
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "${POSTGRES_USER:-postgres}" ]
+      interval: 10s
+      retries: 5
+      timeout: 5s
+
+  user-management-service:
+    image: docker.io/library/user-management-service:0.0.1-SNAPSHOT
+    expose:
+        - 8080
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/userdb
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_KAFKA_CONSUMER_GROUP_ID: user-management-kafka
+      SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET: earliest
+      ANALYTICS_BASE_URL: http://analytics-service:8080
+      KEYCLOAK_LOGGING_CLIENT_ID: logging-client
+      KEYCLOAK_LOGGING_CLIENT_SECRET: pG5S254DzpfAuldgMcUzk1cEcsCEwsHv
+      KEYCLOAK_LOGGING_TOKEN_URI: http://keycloak:8080/realms/car-rental-system/protocol/openid-connect/token
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  reservation-service:
+    image: docker.io/library/reservation-service:0.0.1-SNAPSHOT
+    expose:
+      - 8080
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/reservationdb
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_KAFKA_CONSUMER_GROUP_ID: reservation-kafka
+      SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET: earliest
+      USER_MANAGEMENT_BASE_URL: http://user-management-service:8080
+      PAYMENT_SERVICE_BASE_URL: http://payment-service:8080
+      GPS_TRACKING_BASE_URL: http://gps-tracking-service:8080
+      KEYCLOAK_RESERVATION_CLIENT_ID: reservation-service
+      KEYCLOAK_RESERVATION_CLIENT_SECRET: fUSqVzeXXovFe2gkuBy2g9BNkhqJEPZe
+      KEYCLOAK_RESERVATION_TOKEN_URI: http://keycloak:8080/realms/car-rental-system/protocol/openid-connect/token
+      KEYCLOAK_LOGGING_CLIENT_ID: logging-client
+      KEYCLOAK_LOGGING_CLIENT_SECRET: pG5S254DzpfAuldgMcUzk1cEcsCEwsHv
+      KEYCLOAK_LOGGING_TOKEN_URI: http://keycloak:8080/realms/car-rental-system/protocol/openid-connect/token
+    depends_on:
+      - user-management-service
+
+  payment-service:
+    image: docker.io/library/payment-service:0.0.1-SNAPSHOT
+    expose:
+      - 8080
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/paymentdb
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      RESERVATION_SERVICE_BASE_URL: http://reservation-service:8080
+    depends_on:
+      - reservation-service
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  gps-tracking-service:
+    image: docker.io/library/gps-tracking-service:0.0.1-SNAPSHOT
+    expose:
+      - 8080
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/gpsdb
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_KAFKA_CONSUMER_GROUP_ID: gps-tracking-group
+      SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET: earliest
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      keycloak:
+        condition: service_healthy
+
+
+
+
+  kafka:
+    image: bitnami/kafka:latest
+    ports:
+      - "9092:9092"
+    container_name: paypal-kafka
+    environment:
+      KAFKA_CFG_NODE_ID: 1
+      KAFKA_CFG_PROCESS_ROLES: controller,broker
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CFG_LOG_RETENTION_HOURS: 168
+      KAFKA_CFG_LOG_RETENTION_BYTES: 1073741824
+    volumes:
+      - kafka_data:/bitnami/kafka
+
+  kafka-connect:
+    image: confluentinc/cp-kafka-connect:latest
+    ports:
+      - "8083:8083"
+    container_name: paypal-kafka-connect
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    environment:
+      CONNECT_BOOTSTRAP_SERVERS: kafka:9092
+      CONNECT_REST_PORT: 8083
+      CONNECT_GROUP_ID: kafka-connect
+      CONNECT_CONFIG_STORAGE_TOPIC: kafka-connect-config
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_OFFSET_STORAGE_TOPIC: kafka-connect-offset
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_OFFSET_STORAGE_PARTITIONS: -1
+      CONNECT_OFFSET_PARTITION_NAME: kafka-connect.1
+      CONNECT_STATUS_STORAGE_TOPIC: kafka-connect-status
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_STATUS_STORAGE_PARTITIONS: -1
+      CONNECT_KEY_CONVERTER: org.apache.kafka.connect.storage.StringConverter
+      CONNECT_VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_INTERNAL_KEY_CONVERTER: org.apache.kafka.connect.storage.StringConverter
+      CONNECT_INTERNAL_VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_PRODUCER_INTERCEPTOR_CLASSES:
+        io.confluent.monitoring.clients.interceptor.MonitoringProducerInterceptor
+      CONNECT_CONSUMER_INTERCEPTOR_CLASSES:
+        io.confluent.monitoring.clients.interceptor.MonitoringConsumerInterceptor
+      CONNECT_REST_ADVERTISED_HOST_NAME: kafka-connect
+      CONNECT_PLUGIN_PATH: /usr/share/java,/usr/share/confluent-hub-components
+      CONNECT_LOG4J_LOGGERS: org.reflections=ERROR
+    volumes:
+      - kafka_connect_plugins:/usr/share/confluent-hub-components
+    command:
+      - bash
+      - -c
+      - |
+        echo "Installing Debezium connector..."
+        confluent-hub install debezium/debezium-connector-postgresql:latest --no-prompt
+        echo "Starting Kafka Connect..."
+        /etc/confluent/docker/run
+
+  setup-connector:
+    image: curlimages/curl:latest
+    container_name: setup-connector
+    depends_on:
+        - kafka-connect
+        - postgres
+    restart: no
+    command:
+      - sh
+      - -c
+      - |
+        echo "Waiting for Kafka Connect to become available..."
+        until curl -s -f http://kafka-connect:8083/connectors; do
+          echo "Kafka Connect not ready yet, retrying..."
+          sleep 5
+        done
+        
+        echo "Kafka Connect is up. Attempting to register connector..."
+        RESPONSE=$$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+          -H "Content-Type: application/json" \
+          --data '{
+            "name": "paypal-outbox-connector",
+            "config": {
+              "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+              "database.hostname": "postgres",
+              "database.port": "5432",
+              "database.user": "postgres",
+              "database.password": "pass",
+              "database.dbname": "paymentdb",
+              "database.server.name": "paypal",
+              "table.include.list": "public.paypal_outbox_events",
+              "topic.prefix": "paypal",
+              "transforms": "unwrap",
+              "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+              "transforms.unwrap.drop.tombstones": "true",
+              "plugin.name": "pgoutput",
+              "key.converter.schemas.enable": "false",
+              "value.converter.schemas.enable": "false",
+              "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+              "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+              "snapshot.mode": "initial"
+            }
+          }' http://kafka-connect:8083/connectors/)
+        if [ "$$RESPONSE" -eq 201 ] || [ "$$RESPONSE" -eq 409 ]; then
+          echo "Connector registered successfully (or already exists). Exiting."
+          exit 0
+        else
+          echo "Failed to register connector. Status code: $$RESPONSE"
+          exit 1
+        fi
+
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    depends_on:
+      - kafka
+    ports:
+      - "8084:8080"
+    environment:
+      - KAFKA_CLUSTERS_0_NAME=local
+      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092
+      - KAFKA_CLUSTERS_0_KAFKACONNECT_0_NAME=first
+      - KAFKA_CLUSTERS_0_KAFKACONNECT_0_ADDRESS=http://kafka-connect:8083
+      - DYNAMIC_CONFIG_ENABLED=true
+
+  postgres_keycloak:
+    image: postgres:latest
+    container_name: postgres_keycloak
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak
+    volumes:
+      - postgres_keycloak_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U keycloak" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2.4
+    ports:
+      - "8080:8080"
+    environment:
+      KC_HOSTNAME_URL: http://keycloak:8080
+      KC_DB: postgres
+      KC_DB_URL_HOST: postgres_keycloak
+      KC_DB_PORT: 5432
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+      KC_DB_URL_DATABASE: keycloak
+      KC_BOOTSTRAP_ADMIN_USERNAME: def-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: password
+      KC_HEALTH_ENABLED: true
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+    command:
+      - start
+      - --http-enabled=true
+      - --http-port=8080
+      - --hostname-strict=false
+      - --import-realm   # solo la prima volta
+
+
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import/
+
+    depends_on:
+      postgres_keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000; echo -e 'GET /health/ready HTTP/1.1\r\nHost: keycloak:9000\r\nConnection: close\r\n\r\n' >&3; if grep -q 'HTTP/1.1 200 OK' <&3; then exit 0; else exit 1; fi" ]
+      start_period: 10s
+      interval: 30s
+      retries: 30
+      timeout: 5s
+
+  api-gateway:
+    image: docker.io/library/api-gateway:0.0.1-SNAPSHOT
+    ports:
+      - "8085:8080"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      user-management-service:
+        condition: service_started
+      reservation-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
+      gps-tracking-service:
+        condition: service_started
+      analytics-service:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  frontend:
+    image: docker.io/library/frontend-demo:0.0.2
+    ports:
+      - "5173:80"
+
+  analytics-service:
+    image: docker.io/library/analytics-service:0.0.1-SNAPSHOT
+    expose:
+      - 8080
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/analyticsdb
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_KAFKA_CONSUMER_GROUP_ID: analytics-kafka
+      SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET: earliest
+      RESERVATION_SERVICE_BASE_URL: http://reservation-service:8080
+      PAYMENT_SERVICE_BASE_URL: http://payment-service:8080
+      GPS_SERVICE_BASE_URL: http://gps-tracking-service:8080
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+
+volumes:
+  postgres_data:
+  postgres_keycloak_data:
+  kafka_data:
+  kafka_connect_plugins:

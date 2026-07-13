@@ -1,0 +1,26 @@
+package it.polito.wa2.g01.apigateway.configs
+
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.web.client.RestClient
+
+@Configuration
+class RestClientConfig {
+
+    @Bean
+    fun userRestClient(): RestClient {
+        val baseUrl = System.getenv("USER_MANAGEMENT_BASE_URL") ?: "http://localhost:8080"
+        return RestClient.builder()
+            .baseUrl(baseUrl)
+            .build()
+    }
+
+    @Bean
+    fun paymentRestClient(): RestClient {
+        val baseUrl = System.getenv("PAYMENT_SERVICE_BASE_URL") ?: "http://localhost:8082"
+        return RestClient.builder()
+            .baseUrl(baseUrl)
+            .build()
+    }
+
+}

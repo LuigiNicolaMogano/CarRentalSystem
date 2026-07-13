@@ -1,0 +1,459 @@
+
+/* Color Palette */
+:root {
+  --primary-color: #0B4F6C;
+  --primary-color-dark: ;
+  --secondary-color: #d17a0e;;
+  --secondary-color-l: rgba(209, 122, 14, 0.94);
+  --light-bg-color: #F5F3F5;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--light-bg-color);
+  color: var(--primary-color);
+}
+
+/* Utility Classes */
+.center-text {
+  text-align: center;
+}
+
+.mt-5 {
+  margin-top: 3rem;
+}
+
+.mb-4 {
+  margin-bottom: 1.5rem;
+}
+
+/* Login page */
+.grid-card {
+  background-color: #ffffff;
+  border: none;
+  transition: transform 0.3s ease;
+}
+
+.grid-card:hover {
+  transform: translateY(-5px);
+}
+
+/* Main Content Area */
+.content-container {
+  margin-top: 60px;
+  padding: 24px;
+  flex: 1;
+  min-height: calc(100vh - 140px);
+}
+
+
+/* Header */
+.header-container {
+  background-color: var(--primary-color);
+  color: white;
+  padding: 10px 0;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.header-container .navbar-brand {
+  font-size: 1.5rem;
+  color: white;
+  margin-left: 10px;
+  padding-left: 0;
+  text-align: left;
+}
+.header-container .navbar-brand:hover {
+  background-color: transparent !important;
+  color: white !important;
+  text-decoration: none !important;
+}
+.header-container .navbar-nav .nav-link:hover {
+  color: white !important;
+  background-color: transparent !important;
+}
+.header-container .navbar-toggler:hover {
+  background-color: transparent !important;
+}
+.header-container h1 {
+  font-size: 1.8rem;
+  margin: 0;
+  text-align: center;
+}
+.header-container .container-fluid {
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 0;
+}
+
+/* =============================
+   1. Welcome Banner
+============================= */
+.welcome-banner {
+  background-image: url('./assets/bg_dashboard.jpg');
+  background-size: cover;
+  background-position: center;
+  height: 250px;
+  border-radius: 1rem;
+  margin-bottom: 2rem;
+  padding: 1rem;
+}
+
+.welcome-banner h1 {
+  #color: var(--secondary-color);
+  position: relative;
+  z-index: 1;
+}
+
+
+
+/* =============================
+   Side bar
+============================= */
+.custom-sidebar {
+  width: 150px; /* Width of the sidebar */
+  background-color:  white;
+  color: var(--primary-color) !important;
+  transition: transform 0.3s ease;
+}
+
+/* Animation for Sidebar */
+.offcanvas-start {
+  transform: translateX(-50%);
+}
+
+.offcanvas-start.show {
+  transform: translateX(0);
+}
+
+/* Make the sidebar items look better */
+.custom-sidebar .offcanvas-body {
+  padding-top: 50px; /* Add padding to the top for spacing */
+}
+
+/* Optional: Add styling for the links in the sidebar */
+.custom-sidebar a {
+  color: var(--primary-color) !important;
+  padding: 8px 8px;
+  text-decoration: none;
+  display: block;
+  transition: background-color 0.3s ease;
+}
+
+.custom-sidebar a:hover {
+  background-color: var(--secondary-color);
+  color: white !important;
+}
+
+
+
+/* =============================
+   6. Card
+============================= */
+
+/* Card in grid mode for Car models and Vehicles catalog */
+.grid-card {
+  background-color: #fff;
+  border-radius: 12px; /*rounded border*/
+  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  margin-bottom: 10px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+/* Mouse effect */
+.grid-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 25px rgba(0, 0, 0, 0.2);
+}
+
+.fixed-size-image {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  object-position: center;
+}
+
+
+
+
+
+/* Row Layout: Centers the Cards */
+.row {
+  margin-top: 40px;
+}
+.col-md-6 {
+  display: flex;
+  justify-content: center;
+}
+
+
+
+/* Icon Circle */
+.icon-circle {
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--secondary-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+}
+
+.icon-circle i {
+  color: var(--secondary-color);
+  font-size: 1.5rem;
+}
+
+/*Tabs*/
+.active-tab {
+  color: var(--secondary-color);
+}
+
+.inactive-tab {
+  color: #ddd;
+}
+
+
+/* =============================
+   Buttons
+============================= */
+/* General Button */
+.base-button {
+  background-color: var(--secondary-color) !important;
+  border-color: var(--secondary-color) !important;
+  font-weight: bold !important;
+}
+
+.base-button:hover {
+  background-color: var(--secondary-color-l) !important;
+  border-color: white !important;
+  color: whitesmoke !important;
+}
+
+.base-button:active:focus {
+  background-color: var(--secondary-color-l) !important;
+  border-color: var(--secondary-color-l) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+
+.base-secondary-button {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  font-weight: bold !important;
+}
+
+.base-secondary-button:hover {
+  background-color: var(--primary-color) !important;
+  border-color: white !important;
+  color: whitesmoke !important;
+}
+
+.base-secondary-button:active:focus {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+
+/* Edit Button */
+.edit-button {
+  background-color: var(--secondary-color) !important;
+  border-color: var(--secondary-color) !important;
+  font-weight: 600
+}
+
+.edit-button:hover {
+  background-color: var(--secondary-color-l) !important;
+  border-color: white !important;
+  color: white !important;
+}
+
+.edit-button:active:focus {
+  background-color: var(--secondary-color-l) !important;
+  border-color: var(--secondary-color-l) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+
+/* Delete Button */
+.delete-button {
+  background-color: firebrick !important;
+  border-color: firebrick !important;
+  font-weight: 600
+}
+
+.delete-button:hover {
+  background-color: #931717 !important;
+  border-color: white !important;
+  color: white !important;
+}
+
+.delete-button:active:focus {
+  background-color: #931717 !important;
+  border-color: #931717 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+
+
+/* Filters button*/
+.filter-button {
+  background-color: transparent;
+  color: var(--primary-color) !important;
+  border: 2px solid var(--primary-color);
+  outline: none;
+}
+
+.filter-button:hover {
+  background-color: transparent;
+  color: rgba(2, 21, 35, 0.82);
+  border-color: rgba(2, 21, 35, 0.82);
+  outline: none;
+}
+
+/* Details button */
+.details-button {
+  background-color: transparent;
+  color: var(--secondary-color) !important;
+  border: var(--secondary-color);
+  outline: 2px solid var(--secondary-color);
+}
+
+.details-button:hover {
+  background-color: transparent;
+  color: var(--primary-color) !important;
+  border-color: var(--primary-color);
+  outline: 2px solid var(--primary-color);
+}
+
+
+
+/* Back button*/
+.back-link {
+  color: var(--primary-color);
+  cursor: pointer;
+  font-weight: 600;
+  transition: color 0.2s ease-in-out;
+}
+
+.back-link:hover {
+  color: var(--primary-color-dark);
+}
+
+
+
+
+.vehicle-details-button {
+  background-color: transparent;
+  color: var(--primary-color);
+  border: 2px solid var(--primary-color);
+  outline: none;
+}
+
+.vehicle-details-button:hover {
+  background-color: transparent;
+  color: rgba(11, 79, 108, 0.82);
+  border-color: rgba(11, 79, 108, 0.82);
+  outline: none;
+}
+
+
+
+
+/* =============================
+   Badge
+ =============================*/
+.badge-custom {
+  background-color: var(--secondary-color) !important;
+  color: white;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+  border-radius: 0.5rem;
+  text-transform: uppercase;
+}
+
+
+/*Reservations*/
+.badge {
+  color: white;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+  border-radius: 0.5rem;
+  text-transform: uppercase;
+}
+
+.badge-created {
+  background-color: var(--primary-color) !important;
+}
+
+.badge-deliverable {
+  background-color: #dd9712 !important; /* verde */
+}
+
+.badge-pickedup {
+  background-color: #198754 !important; /* verde */
+}
+
+.badge-returned {
+  background-color: var(--secondary-color) !important;
+}
+
+.badge-cancelled {
+  background-color: #dc3545 !important; /* rosso */
+}
+
+
+
+
+/* =============================
+   Pagination
+ =============================*/
+
+.pagination .page-item.active .page-link {
+  background-color: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+}
+
+.pagination .page-item.disabled .page-link {
+  color: var(--primary-color);
+  background-color: #f8f9fa;
+  pointer-events: none;
+}
+
+.pagination .page-item .page-link {
+  color: var(--primary-color);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pagination .page-item .page-link:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.pagination .page-link {
+  padding: 0.5rem 1rem;
+}
+
+
+
+
+
+

@@ -1,0 +1,8 @@
+[
+  { "carId": 2, "latitude": 45.06200, "longitude": 7.68200, "timestamp": "2025-08-19T07:45:00Z" },
+  { "carId": 2, "latitude": 45.06310, "longitude": 7.68320, "timestamp": "2025-08-19T07:55:00Z" },
+  { "carId": 2, "latitude": 45.06440, "longitude": 7.68450, "timestamp": "2025-08-19T08:05:00Z" },
+  { "carId": 2, "latitude": 45.06500, "longitude": 7.68620, "timestamp": "2025-08-19T08:15:00Z" },
+  { "carId": 2, "latitude": 45.06560, "longitude": 7.68740, "timestamp": "2025-08-19T08:25:00Z" },
+  { "carId": 2, "latitude": 45.06610, "longitude": 7.68820, "timestamp": "2025-08-19T08:35:00Z" }
+]

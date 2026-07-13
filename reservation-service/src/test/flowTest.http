@@ -1,0 +1,141 @@
+# Car Models
+### Get all car models with pagination and filters
+GET http://localhost:8080/api/v1/models/?limit=10&brand=FIAT
+
+### Get specific car model by ID
+GET http://localhost:8080/api/v1/models/1
+
+### Create a new car model
+POST http://localhost:8080/api/v1/models/
+Content-Type: application/json
+
+{
+  "brand": "FIAT",
+  "model": "Panda",
+  "modelYear": 2022,
+  "segment": "string",
+  "doorNumber": 5,
+  "seatingCapacity": 8,
+  "luggageCapacity": 0,
+  "category": "string",
+  "engineType": "Petrol",
+  "transmissionType": "Manual",
+  "drivetrain": "FWD",
+  "motorDisplacement": 0,
+  "airConditioning": true,
+  "infotainmentOptions": "string",
+  "safetyFeatures": "string",
+  "dailyPrice": 0
+}
+
+### Update a car model
+PUT http://localhost:8080/api/v1/models/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "brand": "FIAT",
+  "model": "Punto",
+  "modelYear": 2023,
+  "segment": "compact",
+  "doorNumber": 4,
+  "seatingCapacity": 5,
+  "luggageCapacity": 3,
+  "category": "economic",
+  "engineType": "Petrol",
+  "transmissionType": "Manual",
+  "drivetrain": "FWD",
+  "motorDisplacement": 1600,
+  "airConditioning": true,
+  "infotainmentOptions": "Radio,USB",
+  "safetyFeatures": "airbag",
+  "dailyPrice": 23.0
+}
+
+### Delete a car model
+DELETE http://localhost:8080/api/v1/models/3
+
+
+# Vehicles
+### Get all vehicles with pagination and filters
+GET http://localhost:8080/api/v1/vehicles/?limit=10&availability=AVAILABLE
+
+### Get specific vehicle by ID
+GET http://localhost:8080/api/v1/vehicles/2
+
+### Add a new vehicle
+POST http://localhost:8080/api/v1/vehicles/
+Content-Type: application/json
+
+{
+  "licensePlate": "AB123CD",
+  "vin": "stringstringstrin",
+  "availability": "AVAILABLE",
+  "kilometersTravelled": 0,
+  "remainingFuel": 0,
+  "totalFuel": 0,
+  "userFeedback": "string",
+  "modelId": 2
+}
+
+### Update a vehicle
+PUT http://localhost:8080/api/v1/vehicles/6
+Content-Type: application/json
+
+{
+  "licensePlate": "KL345MN",
+  "vin": "6HGCM82633A567890",
+  "availability": "RENTED",
+  "kilometersTravelled": 160,
+  "remainingFuel": 6.0,
+  "totalFuel": 30.0,
+  "userFeedback": "Good trade-off between comfort and performance",
+  "modelId": 6
+}
+
+### Delete a vehicle
+DELETE http://localhost:8080/api/v1/vehicles/6
+
+
+# Maintenances
+### Get all maintenances for a vehicle with pagination and filters
+GET http://localhost:8080/api/v1/vehicles/4/maintenances/?limit=5
+
+### Create a new maintenance record
+POST http://localhost:8080/api/v1/vehicles/4/maintenances/
+Content-Type: application/json
+
+{
+  "status": "COMPLETED",
+  "startDate": "2025-03-18",
+  "endDate": "2025-03-19",
+  "description": "Changed oil and filter."
+}
+
+### Get specific maintenance record
+GET http://localhost:8080/api/v1/vehicles/4/maintenances/4
+
+### Update a maintenance record
+PUT http://localhost:8080/api/v1/vehicles/4/maintenances/4
+Content-Type: application/json
+
+{
+  "status": "COMPLETED",
+  "startDate": "2025-03-18",
+  "endDate": "2025-03-19",
+  "description": "Changed oil."
+}
+
+
+### Create a new note for a vehicle
+POST http://localhost:8080/api/v1/vehicles/2/notes/
+Content-Type: application/json
+
+{
+  "author": "admin",
+  "content": "Vehicle inspection passed",
+  "date": "2025-04-05T12:11:19.955Z"
+}
+
+### Get all notes for a vehicle with pagination and filters
+GET http://localhost:8080/api/v1/vehicles/2/notes/?limit=5&author=admin
